@@ -3,8 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>待办清单</title>
+<title>社区活动报名</title>
 <style>
+  /* ===== 全局变量（沿用原项目设计规范） ===== */
   :root {
     --bg: #eef1f7;
     --card: #ffffff;
@@ -15,6 +16,7 @@
     --accent-soft: #eef1ff;
     --green: #22b07d;
     --red: #f2545b;
+    --orange: #ff8f3f;
     --shadow: 0 20px 50px rgba(31, 45, 80, .10);
   }
 
@@ -25,7 +27,7 @@
     display: flex;
     align-items: flex-start;
     justify-content: center;
-    padding: 56px 20px 80px;
+    padding: 48px 20px 80px;
     background:
       radial-gradient(1000px 500px at 10% -10%, #dfe6ff 0%, transparent 60%),
       radial-gradient(900px 500px at 100% 0%, #e6f7f1 0%, transparent 55%),
@@ -36,16 +38,24 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* ===== 主容器 ===== */
   .app {
     width: 100%;
-    max-width: 620px;
+    max-width: 680px;
     background: var(--card);
     border-radius: 24px;
     box-shadow: var(--shadow);
-    padding: 34px 32px 26px;
+    padding: 34px 32px 28px;
   }
 
-  header { margin-bottom: 0; }
+  /* ===== 头部 ===== */
+  header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 0;
+  }
 
   .date {
     font-size: 13px;
@@ -55,97 +65,77 @@
   }
 
   h1 {
-    font-size: 28px;
+    font-size: 26px;
     font-weight: 700;
     letter-spacing: -.5px;
   }
 
-  .date-bar {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 16px;
-  }
-
-  .day-nav {
-    width: 38px;
-    height: 38px;
-    flex: 0 0 38px;
-    border: 1px solid #e6eaf3;
-    border-radius: 11px;
-    background: #fff;
-    color: #6d7689;
-    font-size: 18px;
-    line-height: 1;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background .18s, border-color .18s, color .18s;
-  }
-
-  .day-nav:hover {
-    background: #f3f6ff;
-    border-color: #d9e0f5;
-    color: var(--accent);
-  }
-
-  .date-field {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 38px;
-    padding: 0 12px;
-    border: 1px solid #e6eaf3;
-    border-radius: 11px;
-    background: #fafbff;
-  }
-
-  .date-field input {
-    flex: 1;
-    min-width: 0;
-    border: none;
-    background: transparent;
-    font: inherit;
-    font-size: 14px;
-    color: var(--text);
-    outline: none;
-    cursor: pointer;
-  }
-
-  .day-tag {
-    flex: 0 0 auto;
-    padding: 3px 8px;
+  .status-badge {
+    padding: 5px 12px;
     border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .status-badge.open {
     background: var(--accent-soft);
     color: var(--accent);
-    font-size: 11.5px;
-    white-space: nowrap;
   }
 
-  .day-tag.muted {
-    background: #eef1f7;
+  .status-badge.full {
+    background: #fef1e4;
+    color: var(--orange);
+  }
+
+  .status-badge.closed {
+    background: #f1f3f8;
     color: var(--muted);
   }
 
-  .today-btn {
-    height: 38px;
-    flex: 0 0 auto;
-    padding: 0 12px;
-    border: none;
-    border-radius: 11px;
-    background: var(--accent);
-    color: #fff;
-    font-size: 13px;
-    cursor: pointer;
-    transition: background .2s, opacity .2s;
+  /* ===== 活动信息卡 ===== */
+  .activity-card {
+    margin-top: 20px;
+    padding: 20px 22px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: linear-gradient(135deg, #fafbff 0%, #f3f6ff 100%);
   }
 
-  .today-btn:hover { background: #3f5de8; }
-  .today-btn:disabled { background: #c9d2e8; cursor: default; }
+  .activity-card h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
 
+  .activity-meta {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px 18px;
+  }
+
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    color: var(--text);
+  }
+
+  .meta-item .icon {
+    width: 20px;
+    text-align: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  .meta-item span:last-child {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  /* ===== 名额看板（复用原项目stat-grid + donut进度环） ===== */
   .board {
     margin-top: 20px;
     padding: 18px;
@@ -161,7 +151,7 @@
     margin-bottom: 14px;
   }
 
-  .board-head h2 {
+  .board-head h3 {
     font-size: 14px;
     font-weight: 600;
     letter-spacing: .2px;
@@ -204,7 +194,7 @@
 
   .stat-value {
     display: block;
-    font-size: 23px;
+    font-size: 22px;
     font-weight: 700;
     line-height: 1.1;
     letter-spacing: -.5px;
@@ -219,9 +209,9 @@
     display: inline-block;
   }
 
-  .dot.done { background: var(--green); }
-  .dot.active { background: var(--accent); }
-  .dot.all { background: #c6cddd; }
+  .dot.signed { background: var(--accent); }
+  .dot.remain { background: var(--orange); }
+  .dot.total { background: #c6cddd; }
 
   .donut {
     width: 86px;
@@ -231,7 +221,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: conic-gradient(var(--green) 0deg, #e9edf6 0deg);
+    background: conic-gradient(var(--accent) 0deg, #e9edf6 0deg);
     transition: background .35s ease;
   }
 
@@ -259,60 +249,141 @@
     margin-top: 1px;
   }
 
-  .input-row {
-    display: flex;
-    gap: 10px;
-    margin: 20px 0 16px;
+  /* ===== 报名表单 ===== */
+  .form-section {
+    margin-top: 24px;
   }
 
-  .input-row input {
-    flex: 1;
-    height: 50px;
+  .form-section h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+
+  .form-row {
+    margin-bottom: 14px;
+  }
+
+  .form-row label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .form-row label .req {
+    color: var(--red);
+    margin-left: 2px;
+  }
+
+  .form-row input,
+  .form-row textarea {
+    width: 100%;
+    height: 44px;
     border: 1.5px solid var(--line);
     background: #fafbff;
-    border-radius: 14px;
-    padding: 0 16px;
-    font-size: 15px;
+    border-radius: 12px;
+    padding: 0 14px;
+    font-size: 14px;
     color: var(--text);
+    font-family: inherit;
     outline: none;
     transition: border-color .2s, background .2s, box-shadow .2s;
   }
 
-  .input-row input::placeholder { color: #aab2c4; }
+  .form-row textarea {
+    height: auto;
+    min-height: 72px;
+    padding: 10px 14px;
+    resize: vertical;
+  }
 
-  .input-row input:focus {
+  .form-row input::placeholder,
+  .form-row textarea::placeholder {
+    color: #aab2c4;
+  }
+
+  .form-row input:focus,
+  .form-row textarea:focus {
     border-color: var(--accent);
     background: #fff;
     box-shadow: 0 0 0 4px rgba(79, 110, 247, .10);
   }
 
-  .add-btn {
-    width: 50px;
+  .form-row input.invalid,
+  .form-row textarea.invalid {
+    border-color: var(--red);
+    background: #fff7f7;
+  }
+
+  .form-error {
+    display: none;
+    margin-top: 5px;
+    font-size: 12px;
+    color: var(--red);
+  }
+
+  .form-error.show {
+    display: block;
+  }
+
+  .form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .submit-btn {
+    flex: 1;
     height: 50px;
-    flex: 0 0 50px;
     border: none;
     border-radius: 14px;
     background: var(--accent);
     color: #fff;
-    font-size: 24px;
-    line-height: 1;
+    font-size: 15px;
+    font-weight: 600;
     cursor: pointer;
-    transition: transform .15s, background .2s;
+    transition: transform .15s, background .2s, opacity .2s;
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 6px;
   }
 
-  .add-btn:hover { background: #3f5de8; }
-  .add-btn:active { transform: scale(.94); }
+  .submit-btn:hover:not(:disabled) { background: #3f5de8; }
+  .submit-btn:active:not(:disabled) { transform: scale(.97); }
+  .submit-btn:disabled {
+    background: #c9d2e8;
+    cursor: not-allowed;
+    opacity: .7;
+  }
 
+  .reset-btn {
+    width: 50px;
+    flex-shrink: 0;
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+    color: var(--muted);
+    font-size: 18px;
+    cursor: pointer;
+    transition: background .2s, border-color .2s, color .2s;
+  }
+
+  .reset-btn:hover {
+    background: #fafbff;
+    border-color: #d9e0f5;
+    color: var(--accent);
+  }
+
+  /* ===== 过滤标签 ===== */
   .filters {
     display: flex;
     gap: 6px;
     background: #f4f6fb;
     padding: 4px;
     border-radius: 12px;
-    margin-bottom: 14px;
+    margin: 24px 0 14px;
   }
 
   .filter {
@@ -348,7 +419,6 @@
     font-size: 11px;
     font-weight: 500;
     vertical-align: 1px;
-    transition: background .2s, color .2s;
   }
 
   .filter.active .count {
@@ -356,9 +426,10 @@
     color: var(--accent);
   }
 
-  ul.todo-list { list-style: none; }
+  /* ===== 报名记录列表 ===== */
+  ul.signup-list { list-style: none; }
 
-  .todo {
+  .signup-item {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -368,74 +439,58 @@
     animation: pop .25s ease;
   }
 
-  .todo:hover { background: #f8f9fd; }
+  .signup-item:hover { background: #f8f9fd; }
 
   @keyframes pop {
     from { opacity: 0; transform: translateY(-6px); }
     to   { opacity: 1; transform: translateY(0); }
   }
 
-  .check {
-    width: 22px;
-    height: 22px;
-    flex: 0 0 22px;
-    border: 2px solid #d3d9e6;
+  .avatar {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
     border-radius: 50%;
-    cursor: pointer;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 14px;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: border-color .2s, background .2s;
+    user-select: none;
   }
 
-  .check svg {
-    width: 12px;
-    height: 12px;
-    opacity: 0;
-    transform: scale(.5);
-    transition: opacity .2s, transform .2s;
-  }
-
-  .todo.done .check {
-    background: var(--green);
-    border-color: var(--green);
-  }
-
-  .todo.done .check svg { opacity: 1; transform: scale(1); }
-
-  .todo-text {
+  .signup-info {
     flex: 1;
-    font-size: 15px;
-    line-height: 1.45;
-    word-break: break-word;
-    cursor: text;
-    transition: color .2s;
-    padding: 2px 0;
+    min-width: 0;
   }
 
-  .todo.done .todo-text {
+  .signup-info .name {
+    font-size: 14.5px;
+    font-weight: 500;
+    margin-bottom: 3px;
+  }
+
+  .signup-info .meta-line {
+    font-size: 12.5px;
     color: var(--muted);
-    text-decoration: line-through;
-    text-decoration-color: #c3cad8;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
   }
 
-  .todo-text[contenteditable="true"] {
-    outline: none;
-    background: var(--accent-soft);
-    border-radius: 6px;
-    padding: 2px 6px;
-    margin: 0 -6px;
-  }
+  .signup-info .meta-line span { white-space: nowrap; }
 
-  .del {
-    width: 30px;
-    height: 30px;
-    flex: 0 0 30px;
+  .cancel-btn {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
     border: none;
     background: transparent;
     border-radius: 8px;
     color: #c2c9d8;
-    font-size: 17px;
+    font-size: 15px;
     cursor: pointer;
     opacity: 0;
     transition: opacity .18s, background .18s, color .18s;
@@ -444,8 +499,8 @@
     justify-content: center;
   }
 
-  .todo:hover .del, .del:focus-visible { opacity: 1; }
-  .del:hover { background: #fdecec; color: var(--red); }
+  .signup-item:hover .cancel-btn, .cancel-btn:focus-visible { opacity: 1; }
+  .cancel-btn:hover { background: #fdecec; color: var(--red); }
 
   .empty {
     text-align: center;
@@ -456,6 +511,7 @@
 
   .empty .icon { font-size: 34px; display: block; margin-bottom: 10px; }
 
+  /* ===== 页脚 ===== */
   footer {
     display: flex;
     align-items: center;
@@ -481,13 +537,37 @@
   .clear-btn:hover { color: var(--red); }
   .clear-btn:disabled { opacity: .4; cursor: default; }
 
+  /* ===== Toast 提示 ===== */
+  .toast {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    padding: 10px 20px;
+    background: #1b2130;
+    color: #fff;
+    border-radius: 10px;
+    font-size: 13.5px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s, transform .25s;
+    z-index: 9999;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ===== 响应式 ===== */
   @media (max-width: 520px) {
     body { padding: 24px 14px 60px; }
     .app { padding: 26px 20px 20px; border-radius: 20px; }
-    h1 { font-size: 24px; }
-    .date-bar { gap: 6px; }
-    .date-field { padding: 0 10px; }
-    .today-btn { padding: 0 10px; font-size: 12.5px; }
+    h1 { font-size: 22px; }
+    header { gap: 10px; }
+    .activity-card { padding: 16px 18px; }
+    .activity-meta { grid-template-columns: 1fr; gap: 8px; }
     .board { padding: 14px; }
     .board-body { gap: 12px; }
     .stat { padding: 10px 10px 11px; }
@@ -496,372 +576,494 @@
     .donut { width: 76px; height: 76px; flex-basis: 76px; }
     .donut-hole { width: 58px; height: 58px; }
     .donut-hole strong { font-size: 15px; }
-    .del { opacity: 1; }
+    .cancel-btn { opacity: 1; }
+    .avatar { width: 32px; height: 32px; font-size: 13px; }
   }
 </style>
 </head>
 <body>
   <main class="app">
+    <!-- 头部 -->
     <header>
-      <div class="date" id="date"></div>
-      <h1>我的待办清单</h1>
+      <div>
+        <div class="date" id="date"></div>
+        <h1>社区活动报名</h1>
+      </div>
+      <span class="status-badge open" id="statusBadge">报名中</span>
     </header>
 
-    <div class="date-bar">
-      <button class="day-nav" id="prevDay" title="前一天" aria-label="前一天">‹</button>
-      <div class="date-field">
-        <input type="date" id="datePicker" aria-label="选择日期">
-        <span class="day-tag" id="dayTag">今天</span>
+    <!-- 活动信息卡 -->
+    <section class="activity-card" aria-label="活动信息">
+      <h2 id="activityTitle">周末邻里野餐会</h2>
+      <div class="activity-meta">
+        <div class="meta-item">
+          <span class="icon">📍</span>
+          <span id="activityLocation">城市公园 · 3号草坪</span>
+        </div>
+        <div class="meta-item">
+          <span class="icon">🕒</span>
+          <span id="activityTime">2026-12-13 14:00 - 17:00</span>
+        </div>
+        <div class="meta-item">
+          <span class="icon">👥</span>
+          <span id="activityOrg">社区邻里中心</span>
+        </div>
+        <div class="meta-item">
+          <span class="icon">🎟️</span>
+          <span id="activityFee">免费参加</span>
+        </div>
       </div>
-      <button class="day-nav" id="nextDay" title="后一天" aria-label="后一天">›</button>
-      <button class="today-btn" id="todayBtn">回到今天</button>
-    </div>
+    </section>
 
-    <section class="board" aria-label="看板统计">
+    <!-- 名额看板 -->
+    <section class="board" aria-label="名额统计">
       <div class="board-head">
-        <h2>看板统计</h2>
-        <span id="boardHint">当日暂无待办</span>
+        <h3>报名看板</h3>
+        <span id="boardHint">可直接在下方报名</span>
       </div>
       <div class="board-body">
         <div class="stat-grid">
           <div class="stat">
-            <span class="stat-label"><i class="dot all"></i>全部</span>
+            <span class="stat-label"><i class="dot signed"></i>已报名</span>
+            <strong class="stat-value" id="statSigned">0</strong>
+          </div>
+          <div class="stat">
+            <span class="stat-label"><i class="dot remain"></i>剩余名额</span>
+            <strong class="stat-value" id="statRemain">0</strong>
+          </div>
+          <div class="stat">
+            <span class="stat-label"><i class="dot total"></i>总名额</span>
             <strong class="stat-value" id="statTotal">0</strong>
           </div>
-          <div class="stat">
-            <span class="stat-label"><i class="dot active"></i>进行中</span>
-            <strong class="stat-value" id="statActive">0</strong>
-          </div>
-          <div class="stat">
-            <span class="stat-label"><i class="dot done"></i>已完成</span>
-            <strong class="stat-value" id="statDone">0</strong>
-          </div>
         </div>
-        <div class="donut" id="donut" role="img" aria-label="完成率 0%">
+        <div class="donut" id="donut" role="img" aria-label="报名进度 0%">
           <div class="donut-hole">
             <strong id="donutPct">0%</strong>
-            <small>完成率</small>
+            <small>报名率</small>
           </div>
         </div>
       </div>
     </section>
 
-    <div class="input-row">
-      <input id="todoInput" type="text" placeholder="添加一个新的待办事项…" maxlength="120" autocomplete="off">
-      <button class="add-btn" id="addBtn" title="添加" aria-label="添加待办">+</button>
-    </div>
+    <!-- 报名表单 -->
+    <section class="form-section" aria-label="报名表单">
+      <h3>填写报名信息</h3>
+      <form id="signupForm" novalidate>
+        <div class="form-row">
+          <label for="name">姓名<span class="req">*</span></label>
+          <input type="text" id="name" name="name" placeholder="请输入真实姓名" maxlength="20" autocomplete="name">
+          <div class="form-error" id="nameErr"></div>
+        </div>
+        <div class="form-row">
+          <label for="phone">手机号<span class="req">*</span></label>
+          <input type="tel" id="phone" name="phone" placeholder="11 位手机号码" maxlength="11" autocomplete="tel">
+          <div class="form-error" id="phoneErr"></div>
+        </div>
+        <div class="form-row">
+          <label for="email">邮箱（选填）</label>
+          <input type="email" id="email" name="email" placeholder="用于接收活动提醒" autocomplete="email">
+          <div class="form-error" id="emailErr"></div>
+        </div>
+        <div class="form-row">
+          <label for="count">参加人数<span class="req">*</span></label>
+          <input type="number" id="count" name="count" value="1" min="1" max="10">
+          <div class="form-error" id="countErr"></div>
+        </div>
+        <div class="form-row">
+          <label for="note">备注（选填）</label>
+          <textarea id="note" name="note" placeholder="有特殊需求可在此说明（如：素食、带小孩等）" maxlength="100"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="submit-btn" id="submitBtn">立即报名</button>
+          <button type="button" class="reset-btn" id="resetBtn" title="重置表单" aria-label="重置表单">↻</button>
+        </div>
+      </form>
+    </section>
 
+    <!-- 过滤标签 -->
     <nav class="filters" role="tablist">
       <button class="filter active" data-filter="all">全部<span class="count" id="countAll">0</span></button>
-      <button class="filter" data-filter="active">进行中<span class="count" id="countActive">0</span></button>
-      <button class="filter" data-filter="done">已完成<span class="count" id="countDone">0</span></button>
+      <button class="filter" data-filter="signed">已报名<span class="count" id="countSigned">0</span></button>
+      <button class="filter" data-filter="full">已满名额<span class="count" id="countFull">0</span></button>
     </nav>
 
-    <ul class="todo-list" id="list"></ul>
+    <!-- 报名记录列表 -->
+    <ul class="signup-list" id="list"></ul>
 
+    <!-- 页脚 -->
     <footer>
-      <span id="countText">共 0 项</span>
-      <button class="clear-btn" id="clearDone">清除已完成</button>
+      <span id="countText">共 0 条报名记录</span>
+      <button class="clear-btn" id="clearBtn">清除所有记录</button>
     </footer>
   </main>
 
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
 <script>
-  const STORAGE_KEY = 'todo-list-v1';
-  const input = document.getElementById('todoInput');
-  const addBtn = document.getElementById('addBtn');
-  const listEl = document.getElementById('list');
+  /* ===== 活动配置（可修改） ===== */
+  const ACTIVITY = {
+    title: '周末邻里野餐会',
+    location: '城市公园 · 3号草坪',
+    time: '2026-12-13 14:00 - 17:00',
+    org: '社区邻里中心',
+    fee: '免费参加',
+    totalSlots: 20,
+    deadline: '2026-12-12T20:00'  // 报名截止时间（ISO 格式）
+  };
+
+  const STORAGE_KEY = 'activity-signup-v1';
+
+  /* ===== DOM 引用 ===== */
+  const $ = id => document.getElementById(id);
+  const form = $('signupForm');
+  const submitBtn = $('submitBtn');
+  const resetBtn = $('resetBtn');
+  const listEl = $('list');
   const filters = document.querySelectorAll('.filter');
-  const statTotal = document.getElementById('statTotal');
-  const statActive = document.getElementById('statActive');
-  const statDone = document.getElementById('statDone');
-  const donut = document.getElementById('donut');
-  const donutPct = document.getElementById('donutPct');
-  const boardHint = document.getElementById('boardHint');
-  const countAll = document.getElementById('countAll');
-  const countActive = document.getElementById('countActive');
-  const countDone = document.getElementById('countDone');
-  const countText = document.getElementById('countText');
-  const clearDoneBtn = document.getElementById('clearDone');
-  const dateEl = document.getElementById('date');
-  const datePicker = document.getElementById('datePicker');
-  const dayTag = document.getElementById('dayTag');
-  const dayPrevBtn = document.getElementById('prevDay');
-  const dayNextBtn = document.getElementById('nextDay');
-  const todayBtn = document.getElementById('todayBtn');
+  const filterCount = {
+    all: $('countAll'),
+    signed: $('countSigned'),
+    full: $('countFull')
+  };
+  const statSigned = $('statSigned');
+  const statRemain = $('statRemain');
+  const statTotal = $('statTotal');
+  const donut = $('donut');
+  const donutPct = $('donutPct');
+  const boardHint = $('boardHint');
+  const countText = $('countText');
+  const clearBtn = $('clearBtn');
+  const dateEl = $('date');
+  const statusBadge = $('statusBadge');
+  const toast = $('toast');
 
-  let todos = load();
+  // 表单项
+  const fields = {
+    name: { el: $('name'), err: $('nameErr'), validate: v => {
+      if (!v.trim()) return '请输入姓名';
+      if (v.trim().length < 2) return '姓名至少 2 个字符';
+      return '';
+    }},
+    phone: { el: $('phone'), err: $('phoneErr'), validate: v => {
+      if (!v.trim()) return '请输入手机号';
+      if (!/^1[3-9]\d{9}$/.test(v.trim())) return '请输入有效的 11 位手机号';
+      return '';
+    }},
+    email: { el: $('email'), err: $('emailErr'), validate: v => {
+      if (!v.trim()) return ''; // 选填
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())) return '邮箱格式不正确';
+      return '';
+    }},
+    count: { el: $('count'), err: $('countErr'), validate: v => {
+      const n = Number(v);
+      if (!v || Number.isNaN(n)) return '请输入有效的人数';
+      if (n < 1 || n > 10) return '人数需在 1 ~ 10 之间';
+      return '';
+    }}
+  };
+
+  /* ===== 状态 ===== */
+  let signups = load();
   let filter = 'all';
-  let selectedDate = todayKey();
 
-  const todayKeyValue = todayKey();
-  let migrated = false;
-  todos = todos.map(t => {
-    if (!t.date) {
-      migrated = true;
-      return { ...t, date: todayKeyValue };
-    }
-    return t;
-  });
-  if (migrated) save();
-
+  /* ===== 工具函数 ===== */
   function load() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       const data = raw ? JSON.parse(raw) : [];
       return Array.isArray(data) ? data : [];
-    } catch {
-      return [];
-    }
+    } catch { return []; }
   }
 
   function save() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(signups));
   }
 
-  function pad(n) {
-    return String(n).padStart(2, '0');
+  function showToast(msg, duration = 2000) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toast.classList.remove('show'), duration);
   }
 
-  function toKey(d) {
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  function isDeadlinePassed() {
+    if (!ACTIVITY.deadline) return false;
+    return new Date(ACTIVITY.deadline) < new Date();
   }
 
-  function todayKey() {
-    return toKey(new Date());
+  function signedCount() {
+    return signups.reduce((sum, s) => sum + (s.count || 1), 0);
   }
 
-  function parseKey(key) {
-    const [y, m, d] = key.split('-').map(Number);
-    return new Date(y, m - 1, d);
+  function remainingSlots() {
+    return Math.max(0, ACTIVITY.totalSlots - signedCount());
   }
 
-  function shiftDay(key, delta) {
-    const d = parseKey(key);
-    d.setDate(d.getDate() + delta);
-    return toKey(d);
+  function isFull() {
+    return remainingSlots() <= 0;
   }
 
-  function dayOffset(key) {
-    return Math.round((parseKey(key) - parseKey(todayKey())) / 86400000);
+  function getStatus() {
+    if (isDeadlinePassed()) return 'closed';
+    if (isFull()) return 'full';
+    return 'open';
   }
 
-  const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
-
-  const dayTodos = () => todos.filter(t => t.date === selectedDate);
-
-  function renderDateBar() {
-    const d = parseKey(selectedDate);
-    const offset = dayOffset(selectedDate);
-    const tag = offset === 0 ? '今天'
-      : offset === 1 ? '明天'
-      : offset === -1 ? '昨天'
-      : WEEK[d.getDay()];
-
-    datePicker.value = selectedDate;
-    dayTag.textContent = tag;
-    dayTag.classList.toggle('muted', Math.abs(offset) > 1);
-    dateEl.textContent = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 · ${WEEK[d.getDay()]}`;
-    todayBtn.disabled = offset === 0;
-    input.placeholder = offset === 0
-      ? '添加一个新的待办事项…'
-      : `添加到 ${d.getMonth() + 1}月${d.getDate()}日…`;
+  /* ===== 表单校验 ===== */
+  function validateField(key) {
+    const cfg = fields[key];
+    const val = cfg.el.value;
+    const err = cfg.validate(val);
+    if (err) {
+      cfg.el.classList.add('invalid');
+      cfg.err.textContent = err;
+      cfg.err.classList.add('show');
+      return false;
+    } else {
+      cfg.el.classList.remove('invalid');
+      cfg.err.textContent = '';
+      cfg.err.classList.remove('show');
+      return true;
+    }
   }
 
-  function addTodo() {
-    const text = input.value.trim();
-    if (!text) {
-      input.focus();
+  function validateAll() {
+    let ok = true;
+    Object.keys(fields).forEach(key => {
+      if (!validateField(key)) ok = false;
+    });
+    return ok;
+  }
+
+  function clearErrors() {
+    Object.values(fields).forEach(cfg => {
+      cfg.el.classList.remove('invalid');
+      cfg.err.textContent = '';
+      cfg.err.classList.remove('show');
+    });
+  }
+
+  /* ===== 表单提交 ===== */
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const status = getStatus();
+    if (status === 'closed') {
+      showToast('报名已截止');
       return;
     }
-    todos.unshift({ id: Date.now() + Math.random(), text, done: false, date: selectedDate });
-    input.value = '';
-    save();
-    render();
-  }
-
-  function toggle(id) {
-    const t = todos.find(t => t.id === id);
-    if (t) {
-      t.done = !t.done;
-      save();
-      render();
+    if (status === 'full') {
+      showToast('名额已满，请耐心等待');
+      return;
     }
-  }
-
-  function remove(id) {
-    todos = todos.filter(t => t.id !== id);
-    save();
-    render();
-  }
-
-  function updateText(id, text) {
-    const t = todos.find(t => t.id === id);
-    if (!t) return;
-    const clean = text.trim();
-    if (!clean) {
-      remove(id);
-    } else {
-      t.text = clean;
-      save();
-      render();
+    if (!validateAll()) {
+      showToast('请检查填写的信息');
+      return;
     }
-  }
-
-  function render() {
-    const visible = dayTodos().filter(t =>
-      filter === 'all' ? true : filter === 'active' ? !t.done : t.done
-    );
-
-    listEl.innerHTML = '';
-
-    if (visible.length === 0) {
-      const empty = document.createElement('li');
-      empty.className = 'empty';
-      const d = parseKey(selectedDate);
-      const dayName = `${d.getMonth() + 1}月${d.getDate()}日`;
-      const msgs = {
-        all: ['🗒️', `${dayName}还没有待办，添加一个开始吧`],
-        active: ['🎉', `${dayName}没有进行中的事项`],
-        done: ['⏳', `${dayName}还没有完成的事项`]
-      };
-      const [icon, text] = msgs[filter];
-      empty.innerHTML = `<span class="icon">${icon}</span>${text}`;
-      listEl.appendChild(empty);
-    }
-
-    visible.forEach(t => {
-      const li = document.createElement('li');
-      li.className = 'todo' + (t.done ? ' done' : '');
-
-      const check = document.createElement('div');
-      check.className = 'check';
-      check.setAttribute('role', 'checkbox');
-      check.setAttribute('aria-checked', String(t.done));
-      check.innerHTML = '<svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-      check.addEventListener('click', () => toggle(t.id));
-
-      const text = document.createElement('div');
-      text.className = 'todo-text';
-      text.textContent = t.text;
-      text.addEventListener('dblclick', () => startEdit(text, t.id));
-
-      const del = document.createElement('button');
-      del.className = 'del';
-      del.title = '删除';
-      del.setAttribute('aria-label', '删除待办');
-      del.textContent = '✕';
-      del.addEventListener('click', () => remove(t.id));
-
-      li.append(check, text, del);
-      listEl.appendChild(li);
-    });
-
-    renderStats();
-  }
-
-  function startEdit(el, id) {
-    el.contentEditable = 'true';
-    el.focus();
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    range.collapse(false);
-    const sel = window.getSelection();
-    sel.removeAllRanges();
-    sel.addRange(range);
-
-    const finish = () => {
-      el.contentEditable = 'false';
-      updateText(id, el.textContent);
+    const entry = {
+      id: Date.now() + Math.random(),
+      name: fields.name.el.value.trim(),
+      phone: fields.phone.el.value.trim(),
+      email: fields.email.el.value.trim() || '',
+      count: Number(fields.count.el.value) || 1,
+      note: $('note').value.trim(),
+      createdAt: new Date().toISOString()
     };
-
-    el.addEventListener('blur', finish, { once: true });
-    el.addEventListener('keydown', e => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        el.blur();
-      } else if (e.key === 'Escape') {
-        el.removeEventListener('blur', finish);
-        el.contentEditable = 'false';
-        render();
-      }
-    });
-  }
-
-  function renderStats() {
-    const current = dayTodos();
-    const total = current.length;
-    const done = current.filter(t => t.done).length;
-    const active = total - done;
-    const pct = total === 0 ? 0 : Math.round(done / total * 100);
-    const deg = pct * 3.6;
-
-    statTotal.textContent = total;
-    statActive.textContent = active;
-    statDone.textContent = done;
-    countAll.textContent = total;
-    countActive.textContent = active;
-    countDone.textContent = done;
-    donutPct.textContent = pct + '%';
-    donut.style.background = `conic-gradient(var(--green) ${deg}deg, #e9edf6 ${deg}deg)`;
-    donut.setAttribute('aria-label', `完成率 ${pct}%`);
-    boardHint.textContent = total === 0
-      ? '当日暂无待办'
-      : active === 0
-        ? '当日全部完成 🎉'
-        : `当日还剩 ${active} 项待完成`;
-    countText.textContent = `当日共 ${total} 项`;
-    clearDoneBtn.disabled = done === 0;
-  }
-
-  addBtn.addEventListener('click', addTodo);
-  input.addEventListener('keydown', e => {
-    if (e.key === 'Enter') addTodo();
+    // 防止超出名额（并发情况下）
+    if (signedCount() + entry.count > ACTIVITY.totalSlots) {
+      showToast(`剩余名额不足，本次仅剩 ${remainingSlots()} 个`);
+      return;
+    }
+    signups.unshift(entry);
+    save();
+    form.reset();
+    clearErrors();
+    renderAll();
+    showToast(`报名成功！共 ${entry.count} 人`);
   });
 
+  resetBtn.addEventListener('click', () => {
+    form.reset();
+    clearErrors();
+  });
+
+  // 输入时清除错误
+  Object.values(fields).forEach(cfg => {
+    cfg.el.addEventListener('input', () => {
+      if (cfg.el.classList.contains('invalid')) {
+        validateField(cfg.el === fields.count.el ? 'count'
+          : cfg.el === fields.email.el ? 'email'
+          : cfg.el === fields.phone.el ? 'phone' : 'name');
+      }
+    });
+  });
+
+  /* ===== 过滤 ===== */
   filters.forEach(btn => {
     btn.addEventListener('click', () => {
       filters.forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       filter = btn.dataset.filter;
-      render();
+      renderList();
     });
   });
 
-  clearDoneBtn.addEventListener('click', () => {
-    todos = todos.filter(t => !(t.date === selectedDate && t.done));
+  /* ===== 取消报名 ===== */
+  function cancelSignup(id) {
+    const entry = signups.find(s => s.id === id);
+    if (!entry) return;
+    if (!confirm(`确认取消「${entry.name}」的 ${entry.count} 人报名？`)) return;
+    signups = signups.filter(s => s.id !== id);
     save();
-    render();
-  });
-
-  datePicker.addEventListener('change', () => {
-    if (!datePicker.value) {
-      datePicker.value = selectedDate;
-      return;
-    }
-    selectedDate = datePicker.value;
     renderAll();
-  });
-
-  dayPrevBtn.addEventListener('click', () => {
-    selectedDate = shiftDay(selectedDate, -1);
-    renderAll();
-  });
-
-  dayNextBtn.addEventListener('click', () => {
-    selectedDate = shiftDay(selectedDate, 1);
-    renderAll();
-  });
-
-  todayBtn.addEventListener('click', () => {
-    selectedDate = todayKey();
-    renderAll();
-  });
-
-  function renderAll() {
-    renderDateBar();
-    render();
+    showToast('已取消报名');
   }
 
+  /* ===== 清除所有 ===== */
+  clearBtn.addEventListener('click', () => {
+    if (signups.length === 0) return;
+    if (!confirm('确认清除所有报名记录？此操作不可恢复。')) return;
+    signups = [];
+    save();
+    renderAll();
+    showToast('已清除所有记录');
+  });
+
+  /* ===== 渲染 ===== */
+  function renderHeader() {
+    const d = new Date();
+    const WEEK = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+    dateEl.textContent = `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 · ${WEEK[d.getDay()]}`;
+    const status = getStatus();
+    statusBadge.className = `status-badge ${status}`;
+    statusBadge.textContent = status === 'open' ? '报名中'
+      : status === 'full' ? '名额已满' : '已截止';
+  }
+
+  function renderStats() {
+    const signed = signedCount();
+    const remain = remainingSlots();
+    const total = ACTIVITY.totalSlots;
+    const pct = total === 0 ? 0 : Math.min(100, Math.round(signed / total * 100));
+    const deg = pct * 3.6;
+
+    statSigned.textContent = signed;
+    statRemain.textContent = remain;
+    statTotal.textContent = total;
+    donutPct.textContent = pct + '%';
+    // 已满显示红色进度
+    const progressColor = isFull() ? 'var(--red)' : 'var(--accent)';
+    donut.style.background = `conic-gradient(${progressColor} ${deg}deg, #e9edf6 ${deg}deg)`;
+    donut.setAttribute('aria-label', `报名进度 ${pct}%`);
+
+    const status = getStatus();
+    boardHint.textContent = status === 'closed' ? '报名已截止'
+      : status === 'full' ? '名额已满，感谢支持 🎉'
+      : remain > 5 ? `还剩 ${remain} 个名额，欢迎参加`
+      : remain > 0 ? `仅剩 ${remain} 个名额，抓紧报名`
+      : '名额已满';
+
+    // 过滤计数
+    filterCount.all.textContent = signups.length;
+    filterCount.signed.textContent = signups.filter(s => !s._fullFlag).length;
+    filterCount.full.textContent = isFull() ? signups.length : 0;
+  }
+
+  function formatTime(iso) {
+    try {
+      const d = new Date(iso);
+      const pad = n => String(n).padStart(2,'0');
+      return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    } catch { return ''; }
+  }
+
+  function renderList() {
+    listEl.innerHTML = '';
+    let visible = signups;
+    if (filter === 'signed') visible = signups; // 报名中都是已报名
+    else if (filter === 'full') visible = isFull() ? signups : [];
+
+    if (visible.length === 0) {
+      const empty = document.createElement('li');
+      empty.className = 'empty';
+      const msgs = {
+        all: ['📋', '还没有报名记录，欢迎成为第一位'],
+        signed: ['📋', '暂无报名记录'],
+        full: ['🎫', '名额未饱和时此标签为空']
+      };
+      const [icon, text] = msgs[filter];
+      empty.innerHTML = `<span class="icon">${icon}</span>${text}`;
+      listEl.appendChild(empty);
+      countText.textContent = `共 ${signups.length} 条报名记录`;
+      clearBtn.disabled = signups.length === 0;
+      return;
+    }
+
+    visible.forEach(s => {
+      const li = document.createElement('li');
+      li.className = 'signup-item';
+
+      const avatar = document.createElement('div');
+      avatar.className = 'avatar';
+      avatar.textContent = s.name.charAt(0).toUpperCase();
+
+      const info = document.createElement('div');
+      info.className = 'signup-info';
+      info.innerHTML = `
+        <div class="name">${escapeHtml(s.name)} <span style="color:var(--accent);font-size:12px;font-weight:500;">×${s.count}</span></div>
+        <div class="meta-line">
+          <span>📱 ${escapeHtml(s.phone)}</span>
+          ${s.email ? `<span>✉️ ${escapeHtml(s.email)}</span>` : ''}
+          <span>🕐 ${formatTime(s.createdAt)}</span>
+        </div>
+        ${s.note ? `<div class="meta-line" style="margin-top:4px;"><span>📝 ${escapeHtml(s.note)}</span></div>` : ''}
+      `;
+
+      const cancel = document.createElement('button');
+      cancel.className = 'cancel-btn';
+      cancel.title = '取消报名';
+      cancel.setAttribute('aria-label', '取消报名');
+      cancel.textContent = '✕';
+      cancel.addEventListener('click', () => cancelSignup(s.id));
+
+      li.append(avatar, info, cancel);
+      listEl.appendChild(li);
+    });
+
+    countText.textContent = `共 ${signups.length} 条报名记录 · ${signedCount()} 人`;
+    clearBtn.disabled = signups.length === 0;
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function renderFormState() {
+    const status = getStatus();
+    if (status !== 'open') {
+      // 禁用表单（已截止或已满）
+      Object.values(fields).forEach(cfg => cfg.el.disabled = true);
+      $('note').disabled = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = status === 'full' ? '名额已满' : '报名已截止';
+    } else {
+      Object.values(fields).forEach(cfg => cfg.el.disabled = false);
+      $('note').disabled = false;
+      submitBtn.disabled = false;
+      submitBtn.textContent = '立即报名';
+    }
+  }
+
+  function renderAll() {
+    renderHeader();
+    renderStats();
+    renderList();
+    renderFormState();
+  }
+
+  /* ===== 启动 ===== */
   renderAll();
 </script>
 </body>
